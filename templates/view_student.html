@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student List</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body{min-height:100vh;background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),url('/static/images/classroom.jpeg');background-size:cover;}
+        .navbar{background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);padding:6px 15px;display:flex;justify-content:space-between;align-items:center;position:fixed;top:0;left:0;width:100%;z-index:1000;height:45px;}
+        .logo{color:white;font-size:16px;font-weight:bold;}
+        .logo span{color:#4a90e2;}
+        .nav-links{display:flex;gap:8px;}
+        .nav-links a{color:white;text-decoration:none;padding:3px 8px;border-radius:3px;font-size:11px;display:flex;align-items:center;gap:3px;}
+        .nav-links a:hover{background:rgba(255,255,255,0.1);}
+        .logout-btn{background:#dc3545;}
+        .main-container{min-height:100vh;padding:55px 8px 8px;}
+        .content-card{background:white;border-radius:8px;padding:12px;max-width:1100px;margin:0 auto;box-shadow:0 8px 15px rgba(0,0,0,0.15);}
+        .header-section{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+        .header-section h2{color:#2c3e50;font-size:18px;display:flex;align-items:center;gap:4px;}
+        .header-section h2 i{color:#4a90e2;font-size:16px;}
+        .faculty-badge{background:#e1f5fe;color:#0288d1;padding:3px 8px;border-radius:20px;font-size:11px;display:flex;align-items:center;gap:4px;}
+        .add-btn{background:#2c3e50;color:white;text-decoration:none;padding:4px 10px;border-radius:4px;font-size:11px;display:flex;align-items:center;gap:4px;}
+        .add-btn:hover{background:#34495e;}
+        .search-box{margin-bottom:10px;position:relative;}
+        .search-box i{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#7f8c8d;font-size:11px;}
+        .search-box input{width:100%;padding:6px 6px 6px 25px;border:1px solid #ddd;border-radius:20px;font-size:11px;}
+        .search-box input:focus{outline:none;border-color:#4a90e2;}
+        .table-responsive{overflow-x:auto;border:1px solid #e9ecef;border-radius:5px;}
+        table{width:100%;border-collapse:collapse;background:white;font-size:11px;}
+        thead tr{background:#2c3e50;color:white;}
+        th{padding:6px 4px;font-weight:500;text-align:left;font-size:10px;}
+        tbody tr{border-bottom:1px solid #e9ecef;}
+        tbody tr:hover{background:#f8f9fa;}
+        td{padding:5px 4px;color:#333;}
+        .dept-badge{background:#e1f5fe;color:#0288d1;padding:2px 5px;border-radius:8px;font-size:9px;font-weight:500;}
+        .sem-badge{background:#e8f5e9;color:#388e3c;padding:2px 5px;border-radius:8px;font-size:9px;font-weight:500;}
+        .action-btns{display:flex;gap:3px;}
+        .edit-btn,.delete-btn{padding:2px 6px;border:none;border-radius:3px;font-size:9px;display:inline-flex;align-items:center;gap:2px;text-decoration:none;cursor:pointer;}
+        .edit-btn{background:#f39c12;color:white;}
+        .edit-btn:hover{background:#e67e22;}
+        .delete-btn{background:#e74c3c;color:white;}
+        .delete-btn:hover{background:#c0392b;}
+        .pagination{display:flex;justify-content:center;align-items:center;gap:3px;margin-top:12px;flex-wrap:wrap;}
+        .page-btn{background:white;border:1px solid #dee2e6;color:#2c3e50;padding:3px 6px;border-radius:3px;font-size:10px;cursor:pointer;min-width:24px;}
+        .page-btn:hover{background:#4a90e2;color:white;border-color:#4a90e2;}
+        .page-btn.active{background:#2c3e50;color:white;border-color:#2c3e50;}
+        .page-btn:disabled{background:#e9ecef;color:#adb5bd;border-color:#dee2e6;cursor:not-allowed;}
+        .page-info{margin-left:8px;color:#7f8c8d;font-size:10px;}
+        .pagination-controls{display:flex;gap:3px;align-items:center;}
+        .flash-message{position:fixed;top:55px;right:10px;padding:6px 12px;border-radius:4px;color:white;font-size:11px;z-index:10000;animation:slideIn 0.3s ease;}
+        .flash-message.success{background:#28a745;}
+        .flash-message.error{background:#dc3545;}
+        @keyframes slideIn{from{transform:translateX(50px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+        .empty-state{text-align:center;padding:25px;color:#7f8c8d;}
+        .empty-state i{font-size:35px;margin-bottom:5px;}
+        .empty-state h3{font-size:16px;margin-bottom:5px;}
+        .empty-state p{font-size:12px;margin-bottom:10px;}
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">PROXI<span>SCAN</span></div>
+    <div class="nav-links">
+        <a href="/faculty_dashboard"><i class="fas fa-home"></i> Home</a>
+        <a href="/add_student"><i class="fas fa-user-plus"></i> Add</a>
+        <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i> {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="main-container">
+    <div class="content-card">
+        
+        <div class="header-section">
+            <h2><i class="fas fa-users"></i> Student List</h2>
+            <div style="display:flex; gap:6px;">
+                <span class="faculty-badge"><i class="fas fa-chalkboard-teacher"></i> {{ faculty_name }}</span>
+                <a href="/add_student" class="add-btn"><i class="fas fa-plus-circle"></i> Add</a>
+            </div>
+        </div>
+
+        <!-- Stats Section Removed -->
+
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search students...">
+        </div>
+
+        {% if students %}
+        <div class="table-responsive">
+            <table id="studentTable">
+                <thead>
+                    <tr>
+                        <th style="width:35px;">SNo</th>
+                        <th>Name</th>
+                        <th style="width:70px;">USN</th>
+                        <th style="width:60px;">Dept</th>
+                        <th style="width:50px;">Sem</th>
+                        <th style="width:80px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><i class="fas fa-user" style="color:#4a90e2; margin-right:2px;"></i> {{ student[1]|truncate(15) }}</td>
+                        <td><i class="fas fa-id-card" style="color:#4a90e2; margin-right:2px;"></i> {{ student[2] }}</td>
+                        <td><span class="dept-badge">{{ student[3] }}</span></td>
+                        <td><span class="sem-badge">Sem {{ student[4] }}</span></td>
+                        <td class="action-btns">
+                            <a href="/edit_student/{{ student[0] }}" class="edit-btn" title="Edit"><i class="fas fa-edit"></i></a>
+                            <button onclick="deleteStudent({{ student[0] }})" class="delete-btn" title="Delete"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" id="pagination">
+            <div class="pagination-controls">
+                <button class="page-btn" id="firstPage" onclick="goToPage(1)"><i class="fas fa-angle-double-left"></i></button>
+                <button class="page-btn" id="prevPage" onclick="changePage(currentPage-1)"><i class="fas fa-angle-left"></i></button>
+                <span id="pageNumbers"></span>
+                <button class="page-btn" id="nextPage" onclick="changePage(currentPage+1)"><i class="fas fa-angle-right"></i></button>
+                <button class="page-btn" id="lastPage" onclick="goToPage(totalPages)"><i class="fas fa-angle-double-right"></i></button>
+            </div>
+            <span class="page-info" id="pageInfo"></span>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-user-graduate"></i>
+            <h3>No Students Found</h3>
+            <p>You haven't added any students yet.</p>
+            <a href="/add_student" class="add-btn" style="display:inline-flex; margin-top:8px;"><i class="fas fa-plus-circle"></i> Add Student</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+let currentPage=1,rowsPerPage=10,totalPages=1,allRows=[],filteredRows=[];
+
+document.addEventListener('DOMContentLoaded',function(){
+    {% if students %}
+    allRows=Array.from(document.querySelectorAll('#tableBody tr'));
+    filteredRows=[...allRows];
+    totalPages=Math.ceil(filteredRows.length/rowsPerPage);
+    updatePagination();
+    changePage(1);
+    document.getElementById('searchInput').addEventListener('keyup',searchTable);
+    {% endif %}
+});
+
+function searchTable(){
+    let input=document.getElementById('searchInput').value.toLowerCase();
+    filteredRows=allRows.filter(r=>r.textContent.toLowerCase().includes(input));
+    totalPages=Math.ceil(filteredRows.length/rowsPerPage);
+    currentPage=1; 
+    updatePagination(); 
+    displayCurrentPage();
+}
+
+function displayCurrentPage(){
+    let tbody=document.getElementById('tableBody');
+    tbody.innerHTML='';
+    let start=(currentPage-1)*rowsPerPage,end=Math.min(start+rowsPerPage,filteredRows.length);
+    for(let i=start;i<end;i++){
+        let row=filteredRows[i].cloneNode(true);
+        row.cells[0].textContent=i+1;
+        tbody.appendChild(row);
+    }
+    updatePagination();
+}
+
+function changePage(p){
+    if(p<1||p>totalPages)return;
+    currentPage=p;
+    displayCurrentPage();
+}
+
+function goToPage(p){
+    if(p<1)p=1;
+    if(p>totalPages)p=totalPages;
+    currentPage=p;
+    displayCurrentPage();
+}
+
+function updatePagination(){
+    let pn=document.getElementById('pageNumbers');
+    let pi=document.getElementById('pageInfo');
+    let f=document.getElementById('firstPage');
+    let pr=document.getElementById('prevPage');
+    let n=document.getElementById('nextPage');
+    let l=document.getElementById('lastPage');
+    
+    let start=filteredRows.length?(currentPage-1)*rowsPerPage+1:0;
+    let end=filteredRows.length?Math.min(currentPage*rowsPerPage,filteredRows.length):0;
+    pi.innerHTML=`${start}-${end} of ${filteredRows.length}`;
+    
+    if(f){
+        f.disabled=currentPage===1;
+        pr.disabled=currentPage===1;
+        n.disabled=currentPage===totalPages;
+        l.disabled=currentPage===totalPages;
+    }
+    
+    let html='';
+    let mv=5;
+    let sp=Math.max(1,currentPage-Math.floor(mv/2));
+    let ep=Math.min(totalPages,sp+mv-1);
+    
+    if(ep-sp+1<mv){
+        sp=Math.max(1,ep-mv+1);
+    }
+    
+    for(let i=sp;i<=ep;i++){
+        html+=`<button class="page-btn ${i===currentPage?'active':''}" onclick="goToPage(${i})">${i}</button>`;
+    }
+    pn.innerHTML=html;
+}
+
+function deleteStudent(id){
+    if(confirm('Delete this student?')){
+        let btn=event.currentTarget;
+        let txt=btn.innerHTML;
+        btn.innerHTML='<i class="fas fa-spinner fa-spin"></i>';
+        btn.disabled=true;
+        
+        fetch('/delete_student/'+id,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'}
+        })
+        .then(r=>r.json())
+        .then(d=>{
+            if(d.success){
+                location.reload();
+            }else{
+                alert('Error: '+d.message);
+                btn.innerHTML=txt;
+                btn.disabled=false;
+            }
+        });
+    }
+}
+
+setTimeout(()=>{
+    document.querySelectorAll('.flash-message').forEach(e=>e.remove());
+},3000);
+</script>
+</body>
+</html>

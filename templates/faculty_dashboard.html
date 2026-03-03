@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Faculty Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/static/images/classroom.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            animation: slideInDown 0.5s ease;
+        }
+
+        @keyframes slideInDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .logo {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #4a90e2;
+            position: relative;
+        }
+
+        .logo span::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #4a90e2;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover span::after {
+            transform: scaleX(1);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .welcome-user {
+            color: white;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { background: rgba(255,255,255,0.1); }
+            50% { background: rgba(74,144,226,0.2); }
+            100% { background: rgba(255,255,255,0.1); }
+        }
+
+        .welcome-user i {
+            color: #4a90e2;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(220,53,69,0.3);
+        }
+
+        /* Main Container */
+        .main-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 70px 15px 15px;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            width: 100%;
+            max-width: 1100px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-header h1 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0% { text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+            50% { text-shadow: 2px 2px 20px rgba(74,144,226,0.5); }
+            100% { text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        }
+
+        .dashboard-header .welcome-text {
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        /* Individual Card */
+        .faculty-card {
+            background: white;
+            border-radius: 10px;
+            padding: 18px 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: cardAppear 0.5s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .faculty-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #4a90e2, transparent);
+            transition: left 0.5s ease;
+        }
+
+        .faculty-card:hover::before {
+            left: 100%;
+        }
+
+        .faculty-card:nth-child(1) { animation-delay: 0.1s; }
+        .faculty-card:nth-child(2) { animation-delay: 0.2s; }
+        .faculty-card:nth-child(3) { animation-delay: 0.3s; }
+        .faculty-card:nth-child(4) { animation-delay: 0.4s; }
+        .faculty-card:nth-child(5) { animation-delay: 0.5s; }
+        .faculty-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes cardAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .faculty-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #2c3e50, #4a90e2);
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .faculty-card:hover .card-icon {
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        .card-icon i {
+            font-size: 20px;
+            color: white;
+        }
+
+        .faculty-card h3 {
+            color: #2c3e50;
+            font-size: 16px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .faculty-card p {
+            color: #7f8c8d;
+            font-size: 11px;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .card-btn {
+            display: inline-block;
+            padding: 6px 15px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            max-width: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .card-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .card-btn:hover {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            transform: scale(1.05);
+        }
+
+        .card-btn i {
+            margin-right: 4px;
+            font-size: 10px;
+        }
+
+        /* Loading Animation */
+        .loading-bar {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4a90e2, transparent);
+            position: fixed;
+            top: 0;
+            left: 0;
+            animation: loading 2s infinite;
+        }
+
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 10px 15px;
+            }
+            
+            .logo {
+                font-size: 18px;
+            }
+            
+            .welcome-user {
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+            
+            .cards-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cards-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .faculty-card {
+                padding: 15px 8px;
+            }
+            
+            .card-icon {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .card-icon i {
+                font-size: 18px;
+            }
+            
+            .faculty-card h3 {
+                font-size: 14px;
+            }
+            
+            .faculty-card p {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loading Animation -->
+<div class="loading-bar"></div>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="logo">PROXI<span>SCAN</span></div>
+    <div class="nav-links">
+        <span class="welcome-user"><i class="fas fa-user-circle"></i> 
+            <span id="facultyNameDisplay">
+                {% if session['faculty_name'] %}
+                    {{ session['faculty_name'][0]|upper + session['faculty_name'][1:].lower() }}
+                {% endif %}
+            </span>
+        </span>
+        <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</nav>
+
+<!-- Success Message for Login -->
+<style>
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -20px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+.flash-message {
+    transition: opacity 0.3s ease;
+}
+</style>
+
+{% if request.args.get('login') == 'success' %}
+<div class="flash-message success" style="position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 10000; background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 12px 25px; border-radius: 8px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; box-shadow: 0 5px 15px rgba(40,167,69,0.3); animation: slideDown 0.3s ease;">
+    <i class="fas fa-check-circle"></i>
+    <span>Login successful! Welcome back, {{ session['faculty_name'] }}.</span>
+</div>
+
+<script>
+// Auto-hide success message after 3 seconds
+setTimeout(function() {
+    const successMsg = document.querySelector('.flash-message');
+    if (successMsg) {
+        successMsg.style.opacity = '0';
+        setTimeout(function() {
+            successMsg.style.display = 'none';
+        }, 300);
+    }
+}, 3000);
+</script>
+{% endif %}
+
+<!-- Main Container -->
+<div class="main-container">
+    <div class="dashboard-content">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <h1>Faculty Dashboard</h1>
+            <p class="welcome-text">Manage your classes and students</p>
+        </div>
+        
+        <!-- Cards Grid -->
+        <div class="cards-grid">
+            <!-- Add Student Card -->
+            <div class="faculty-card">
+                <div class="card-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3>Add Student</h3>
+                <p>Add new student to system</p>
+                <a href="/add_student" class="card-btn">
+                    <i class="fas fa-plus-circle"></i> Add
+                </a>
+            </div>
+
+            <!-- View Students Card -->
+            <div class="faculty-card">
+                <div class="card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>View Students</h3>
+                <p>See all registered students</p>
+                <a href="/view_students" class="card-btn">
+                    <i class="fas fa-eye"></i> View
+                </a>
+            </div>
+
+            <!-- Start Lecture Card -->
+            <div class="faculty-card">
+                <div class="card-icon">
+                    <i class="fas fa-play-circle"></i>
+                </div>
+                <h3>Start Lecture</h3>
+                <p>Schedule and start a lecture</p>
+                <a href="/start_lecture" class="card-btn">
+                    <i class="fas fa-plus-circle"></i> Start
+                </a>
+            </div>
+
+            <!-- View Lectures Card -->
+            <div class="faculty-card">
+                <div class="card-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h3>View Lectures</h3>
+                <p>View lecture history</p>
+                <a href="/view_lectures" class="card-btn">
+                    <i class="fas fa-eye"></i> View
+                </a>
+            </div>
+
+            <!-- View Attendance Card -->
+            <div class="faculty-card">
+                <div class="card-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3>View Attendance</h3>
+                <p>See student attendance</p>
+                <a href="/view_attendance" class="card-btn">
+                    <i class="fas fa-eye"></i> View
+                </a>
+            </div>
+
+            <!-- College Location Card -->
+            <div class="faculty-card">
+                <div class="card-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h3>College Location</h3>
+                <p style="font-size: 10px; margin-bottom: 3px;">Akash Global College</p>
+                <p style="font-size: 9px; color: #666;">Devanahalli, Bengaluru</p>
+                <p style="font-size: 8px; color: #999; margin-bottom: 8px;">13.18943° N, 77.64743° E</p>
+                <a href="https://www.google.com/maps?q=13.18943,77.64743" target="_blank" class="card-btn" style="max-width: 120px;">
+                    <i class="fas fa-directions"></i> View Map
+                </a>
+            </div>
+        </div>
+
+        <!-- Removed Stats Section -->
+    </div>
+</div>
+
+<script>
+// Capitalize first letter of faculty name
+document.addEventListener('DOMContentLoaded', function() {
+    const facultyNameSpan = document.getElementById('facultyNameDisplay');
+    if (facultyNameSpan) {
+        let name = facultyNameSpan.textContent.trim();
+        if (name) {
+            // Convert to lowercase first, then capitalize first letter
+            name = name.toLowerCase();
+            name = name.charAt(0).toUpperCase() + name.slice(1);
+            facultyNameSpan.textContent = name;
+        }
+    }
+});
+
+// Email validation for lowercase only
+function validateEmail(email) {
+    // Check if email contains any uppercase letters
+    if (/[A-Z]/.test(email)) {
+        return false;
+    }
+    // Check if email contains only lowercase letters, numbers, and special symbols
+    return /^[a-z0-9@._-]+$/.test(email);
+}
+</script>
+
+</body>
+</html>

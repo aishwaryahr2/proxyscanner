@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Lecture</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body{min-height:100vh;background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),url('/static/images/classroom.jpeg');background-size:cover;}
+        .navbar{background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);padding:8px 20px;display:flex;justify-content:space-between;align-items:center;position:fixed;top:0;left:0;width:100%;z-index:1000;height:50px;}
+        .logo{color:white;font-size:18px;font-weight:bold;}
+        .logo span{color:#4a90e2;}
+        .nav-links{display:flex;gap:10px;}
+        .nav-links a{color:white;text-decoration:none;padding:4px 10px;border-radius:4px;font-size:12px;display:flex;align-items:center;gap:4px;}
+        .nav-links a:hover{background:rgba(255,255,255,0.1);}
+        .logout-btn{background:#dc3545;}
+        .main-container{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:60px 10px 10px;}
+        .edit-card{background:white;border-radius:10px;padding:20px;width:100%;max-width:450px;box-shadow:0 10px 20px rgba(0,0,0,0.2);}
+        .edit-card h2{color:#2c3e50;margin-bottom:15px;text-align:center;border-bottom:1px solid #ecf0f1;padding-bottom:10px;font-size:20px;display:flex;align-items:center;justify-content:center;gap:6px;}
+        .edit-card h2 i{color:#4a90e2;}
+        .form-group{margin-bottom:12px;}
+        .form-group label{display:block;margin-bottom:4px;color:#2c3e50;font-weight:600;font-size:12px;}
+        .form-group label i{margin-right:5px;color:#4a90e2;font-size:11px;}
+        .form-group input{width:100%;padding:8px 10px;border:1px solid #e0e0e0;border-radius:5px;font-size:13px;}
+        .form-group input:focus{outline:none;border-color:#4a90e2;}
+        .form-row{display:flex;gap:10px;}
+        .form-row .form-group{flex:1;}
+        .btn-group{display:flex;gap:10px;margin-top:15px;}
+        .btn{flex:1;padding:8px;border:none;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;}
+        .btn-primary{background:#4a90e2;color:white;}
+        .btn-primary:hover{background:#357abd;}
+        .btn-secondary{background:#2c3e50;color:white;}
+        .btn-secondary:hover{background:#34495e;}
+        small{color:#7f8c8d;font-size:10px;display:block;margin-top:2px;}
+        .flash-message{position:fixed;top:60px;right:10px;padding:8px 15px;border-radius:4px;color:white;font-size:12px;z-index:10000;animation:slideIn 0.3s ease;}
+        .flash-message.success{background:#28a745;}
+        .flash-message.error{background:#dc3545;}
+        @keyframes slideIn{from{transform:translateX(50px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">PROXI<span>SCAN</span></div>
+    <div class="nav-links">
+        <a href="/faculty_dashboard"><i class="fas fa-home"></i> Home</a>
+        <a href="/view_lectures"><i class="fas fa-history"></i> Lectures</a>
+        <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i> {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="main-container">
+    <div class="edit-card">
+        <h2><i class="fas fa-edit"></i> Edit #{{ lecture[0] }}</h2>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label><i class="fas fa-book"></i> Title</label>
+                <input type="text" name="title" value="{{ lecture[1] }}" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-door-open"></i> Room</label>
+                <input type="text" name="room" value="{{ lecture[2] }}" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label><i class="fas fa-calendar"></i> Date</label>
+                    <input type="date" name="date" value="{{ lecture[4].split(' ')[0] }}" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-clock"></i> Start</label>
+                    <input type="time" name="start" value="{{ lecture[4].split(' ')[1][:5] }}" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-hourglass-end"></i> End</label>
+                <input type="text" name="end" value="{{ lecture[5] }}" placeholder="YYYY-MM-DD HH:MM:SS">
+                <small>Format: 2026-03-03 15:30:00</small>
+            </div>
+            <div class="btn-group">
+                <a href="/view_lectures" class="btn btn-secondary"><i class="fas fa-times"></i> Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+setTimeout(()=>document.querySelectorAll('.flash-message').forEach(e=>e.remove()),3000);
+</script>
+</body>
+</html>

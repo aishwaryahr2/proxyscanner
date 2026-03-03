@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate QR</title>
+</head>
+<body>
+    <h2>Teacher - Generate Attendance QR</h2>
+
+    <form method="POST">
+        <button type="submit">Generate QR Code</button>
+    </form>
+
+    {% if qr %}
+        <p>Scan this QR:</p>
+        <img src="{{ url_for('static', filename=qr) }}">
+    {% endif %}
+
+    <br><a href="/">Back</a>
+    
+</body>
+</html>

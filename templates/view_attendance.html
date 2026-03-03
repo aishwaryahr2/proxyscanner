@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Records</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body{min-height:100vh;background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),url('/static/images/classroom.jpeg');background-size:cover;background-position:center;}
+        .navbar{background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);padding:8px 20px;display:flex;justify-content:space-between;align-items:center;position:fixed;top:0;left:0;width:100%;z-index:1000;height:50px;}
+        .logo{color:white;font-size:18px;font-weight:bold;}
+        .logo span{color:#4a90e2;}
+        .nav-links{display:flex;gap:10px;}
+        .nav-links a{color:white;text-decoration:none;padding:4px 10px;border-radius:4px;font-size:12px;display:flex;align-items:center;gap:4px;}
+        .nav-links a:hover{background:rgba(255,255,255,0.1);}
+        .logout-btn{background:#dc3545;}
+        .main-container{min-height:100vh;padding:60px 10px 10px;}
+        .content-card{background:white;border-radius:8px;padding:15px;max-width:900px;margin:0 auto;box-shadow:0 8px 20px rgba(0,0,0,0.2);}
+        .header-section{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+        .header-section h2{color:#2c3e50;font-size:18px;display:flex;align-items:center;gap:6px;}
+        .header-section h2 i{color:#4a90e2;}
+        .back-btn{background:#2c3e50;color:white;text-decoration:none;padding:5px 10px;border-radius:4px;font-size:11px;display:flex;align-items:center;gap:4px;}
+        .lecture-info{background:#f8f9fa;border-radius:6px;padding:12px;margin-bottom:15px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;border:1px solid #e9ecef;}
+        .info-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#2c3e50;}
+        .info-item i{color:#4a90e2;width:16px;}
+        .info-item span{font-weight:600;color:#7f8c8d;margin-right:4px;}
+        .stats-section{display:flex;gap:10px;margin-bottom:15px;}
+        .stat-box{background:#f8f9fa;border-radius:5px;padding:8px 10px;display:flex;align-items:center;gap:6px;flex:1;border:1px solid #e9ecef;}
+        .stat-icon{width:28px;height:28px;background:#2c3e50;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+        .stat-icon i{color:white;font-size:12px;}
+        .stat-info h3{color:#2c3e50;font-size:15px;}
+        .stat-info p{color:#7f8c8d;font-size:9px;text-transform:uppercase;}
+        .table-responsive{overflow-x:auto;border-radius:5px;border:1px solid #e9ecef;}
+        table{width:100%;border-collapse:collapse;background:white;font-size:12px;}
+        thead tr{background:#2c3e50;color:white;}
+        th{padding:8px 5px;font-weight:500;text-align:left;font-size:11px;}
+        tbody tr{border-bottom:1px solid #e9ecef;}
+        tbody tr:hover{background:#f8f9fa;}
+        td{padding:6px 5px;color:#2c3e50;}
+        td i{font-size:10px;margin-right:3px;color:#4a90e2;}
+        .status-present{background:#d4edda;color:#155724;padding:3px 8px;border-radius:12px;font-size:10px;font-weight:600;display:inline-block;}
+        .empty-state{text-align:center;padding:30px;color:#7f8c8d;}
+        .empty-state i{font-size:40px;color:#bdc3c7;margin-bottom:10px;}
+        .empty-state p{font-size:13px;}
+        @media (max-width:768px){
+            .header-section{flex-direction:column;align-items:flex-start;gap:8px;}
+            .lecture-info{grid-template-columns:repeat(2,1fr);}
+            .stats-section{flex-direction:column;}
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">PROXI<span>SCAN</span></div>
+    <div class="nav-links">
+        <a href="/faculty_dashboard"><i class="fas fa-home"></i> Home</a>
+        <a href="/view_lectures"><i class="fas fa-history"></i> Lectures</a>
+        <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="main-container">
+    <div class="content-card">
+        
+        <div class="header-section">
+            <h2><i class="fas fa-calendar-check"></i> Attendance Records</h2>
+            <a href="/view_lectures" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+        </div>
+
+        {% if lecture_details %}
+        <div class="lecture-info">
+            <div class="info-item"><i class="fas fa-hashtag"></i><span>ID:</span> #{{ lecture_details[0] }}</div>
+            <div class="info-item"><i class="fas fa-book"></i><span>Title:</span> {{ lecture_details[1] }}</div>
+            <div class="info-item"><i class="fas fa-door-open"></i><span>Room:</span> {{ lecture_details[2] }}</div>
+            <div class="info-item"><i class="fas fa-calendar-alt"></i><span>Date:</span> {{ lecture_details[4].split(' ')[0] if lecture_details[4] else 'N/A' }}</div>
+        </div>
+        {% endif %}
+
+        <div class="stats-section">
+            <div class="stat-box">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-info"><h3>{{ records|length }}</h3><p>Present</p></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                <div class="stat-info"><h3>{{ records|length }}</h3><p>Total</p></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon"><i class="fas fa-percentage"></i></div>
+                <div class="stat-info"><h3>100%</h3><p>Rate</p></div>
+            </div>
+        </div>
+
+        {% if records %}
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Student USN</th>
+                        <th>Status</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><i class="fas fa-id-card"></i> {{ record[0] }}</td>
+                        <td><span class="status-present"><i class="fas fa-check-circle" style="font-size:8px;"></i> {{ record[1] }}</span></td>
+                        <td><i class="far fa-clock" style="color:#7f8c8d;"></i> {{ record[2].strftime('%d-%m-%Y %I:%M %p') if record[2] else record[2] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-user-graduate"></i>
+            <p>No attendance records found</p>
+            <small>No students have marked attendance yet</small>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Camera Test</title>
+</head>
+<body>
+    <h2>Simple Camera Test</h2>
+    <button onclick="testCamera()">Test Camera</button>
+    <video id="video" width="100%" autoplay style="display:none;"></video>
+    
+    <script>
+    function testCamera() {
+        const video = document.getElementById('video');
+        video.style.display = 'block';
+        
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function(stream) {
+                    video.srcObject = stream;
+                    alert('Camera works!');
+                })
+                .catch(function(err) {
+                    alert('Camera error: ' + err.message);
+                });
+        } else {
+            alert('Camera API not supported');
+        }
+    }
+    </script>
+</body>
+</html>

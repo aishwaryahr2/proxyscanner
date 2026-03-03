@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Start Lecture</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body{min-height:100vh;background:linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),url('/static/images/classroom.jpeg');background-size:cover;}
+        .navbar{background:rgba(0,0,0,0.8);padding:8px 20px;display:flex;justify-content:space-between;align-items:center;position:fixed;top:0;left:0;width:100%;z-index:1000;color:white;height:48px;}
+        .logo{font-size:18px;font-weight:bold;}
+        .logo span{color:#4a90e2;}
+        .nav-links{display:flex;gap:10px;}
+        .nav-links a{color:white;text-decoration:none;padding:4px 10px;border-radius:4px;font-size:12px;}
+        .logout-btn{background:#dc3545;}
+        .main-container{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:60px 10px 10px;}
+        .lecture-card{background:white;border-radius:12px;padding:18px;width:100%;max-width:500px;box-shadow:0 10px 25px rgba(0,0,0,0.3);}
+        .lecture-card h2{color:#2c3e50;text-align:center;margin-bottom:15px;padding-bottom:8px;border-bottom:2px solid #ecf0f1;font-size:22px;}
+        .active-lecture{background:linear-gradient(135deg,#2c3e50,#3498db);border-radius:10px;padding:15px;color:white;}
+        .info-box{background:rgba(255,255,255,0.1);border-radius:6px;padding:12px;margin:12px 0;}
+        .info-row{display:flex;margin-bottom:5px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.1);font-size:13px;}
+        .info-row i{width:22px;color:#f1c40f;font-size:12px;}
+        .info-row strong{width:65px;font-size:12px;}
+        .timer-container{background:rgba(0,0,0,0.3);border-radius:40px;padding:12px;margin:15px 0;text-align:center;}
+        .timer-label{font-size:12px;color:#f1c40f;margin-bottom:3px;}
+        .timer-display{font-size:36px;font-weight:bold;font-family:'Courier New',monospace;color:white;}
+        .qr-btn{background:#4a90e2;color:white;border:none;padding:12px 20px;border-radius:40px;font-size:16px;font-weight:600;display:block;width:100%;text-align:center;text-decoration:none;margin:12px 0;}
+        .end-btn{background:#e74c3c;color:white;border:none;padding:10px 20px;border-radius:40px;font-size:14px;font-weight:600;width:100%;cursor:pointer;}
+        .form-row{display:flex;gap:12px;margin-bottom:12px;}
+        .form-group{flex:1;}
+        .form-group label{display:block;margin-bottom:3px;color:#2c3e50;font-weight:600;font-size:12px;}
+        .form-group input{width:100%;padding:8px;border:1px solid #ddd;border-radius:5px;font-size:13px;}
+        .start-btn{width:100%;padding:10px;background:#2c3e50;color:white;border:none;border-radius:5px;font-size:14px;font-weight:600;margin-top:10px;cursor:pointer;}
+        .flash-message{position:fixed;top:60px;right:15px;padding:8px 15px;border-radius:4px;color:white;font-size:12px;z-index:10000;}
+        .flash-message.success{background:#28a745;}
+        .flash-message.error{background:#dc3545;}
+        p{font-size:12px;}
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">PROXI<span>SCAN</span></div>
+    <div class="nav-links">
+        <a href="/faculty_dashboard"><i class="fas fa-home"></i> Home</a>
+        <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i> {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="main-container">
+    <div class="lecture-card">
+        <h2>{% if active_lecture %}⚡ Active Lecture{% else %}🎯 New Lecture{% endif %}</h2>
+        
+        {% if active_lecture %}
+        <div class="active-lecture">
+            <h3 style="margin-bottom:8px;font-size:16px;">📢 Lecture in Progress</h3>
+            <div class="info-box">
+                <div class="info-row"><i class="fas fa-book"></i><strong>Title:</strong> <span>{{ active_lecture[1] }}</span></div>
+                <div class="info-row"><i class="fas fa-door-open"></i><strong>Room:</strong> <span>{{ active_lecture[2] }}</span></div>
+                <div class="info-row"><i class="fas fa-calendar"></i><strong>Date:</strong> <span>{{ active_lecture[4].split(' ')[0] }}</span></div>
+                <div class="info-row"><i class="fas fa-play"></i><strong>Start:</strong> <span>{{ active_lecture[4] }}</span></div>
+                <div class="info-row"><i class="fas fa-stop"></i><strong>End:</strong> <span id="end-time">{{ active_lecture[5] }}</span></div>
+            </div>
+            
+            <div class="timer-container">
+                <div class="timer-label"><i class="fas fa-hourglass-half"></i> Time Left</div>
+                <div class="timer-display" id="timer">--:--:--</div>
+            </div>
+            
+            <a href="/generate_qr/{{ active_lecture[0] }}" class="qr-btn" target="_blank">
+                <i class="fas fa-qrcode"></i> QR CODE (3 min)
+            </a>
+            <p style="color:rgba(255,255,255,0.8);text-align:center;margin-bottom:12px;">⏱️ Valid for 3 min</p>
+            
+            <form action="/end_lecture/{{ active_lecture[0] }}" method="POST">
+                <button type="submit" class="end-btn"><i class="fas fa-stop-circle"></i> END</button>
+            </form>
+        </div>
+        
+        {% else %}
+        <form method="POST">
+            <div class="form-row">
+                <div class="form-group"><label>📚 Title</label><input type="text" name="lecture_title" required></div>
+                <div class="form-group"><label>🚪 Room</label><input type="text" name="room" required></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>📅 Date</label><input type="date" name="lecture_date" value="{{ today_date }}" required></div>
+                <div class="form-group"><label>⏰ Start</label><input type="time" name="start_time" id="start_time" required></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>⏱️ Duration</label><input type="number" name="duration" id="duration" value="60" min="15" max="180"></div>
+                <div class="form-group"><label>⏹️ End</label><input type="text" id="end_display" readonly placeholder="Auto" style="background:#f0f0f0;"></div>
+            </div>
+            <button type="submit" class="start-btn"><i class="fas fa-play"></i> START</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+const startInput = document.getElementById('start_time');
+const durationInput = document.getElementById('duration');
+const endDisplay = document.getElementById('end_display');
+
+function updateEndTime() {
+    if(startInput?.value && durationInput?.value){
+        let[h,m]=startInput.value.split(':').map(Number);
+        let d=new Date(); d.setHours(h,m,0);
+        d.setMinutes(d.getMinutes()+parseInt(durationInput.value));
+        endDisplay.value=`${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+    }
+}
+if(startInput&&durationInput){
+    startInput.addEventListener('change',updateEndTime);
+    durationInput.addEventListener('input',updateEndTime);
+}
+
+{% if active_lecture %}
+function startTimer(){
+    const t=document.getElementById('timer'); if(!t)return;
+    const endText=document.getElementById('end-time')?.textContent; if(!endText)return;
+    let endDate;
+    try{
+        const p=endText.split(' ');
+        if(p.length>=2){
+            const [y,m,d]=p[0].split('-').map(Number);
+            const [h,min,s=0]=p[1].split(':').map(Number);
+            endDate=new Date(y,m-1,d,h,min,s);
+        }
+    }catch(e){t.innerHTML="00:00:00";return;}
+    
+    function update(){
+        const diff=endDate-new Date();
+        if(diff<=0){t.innerHTML="00:00:00";t.style.color="#e74c3c";return;}
+        const h=Math.floor(diff/3600000);
+        const m=Math.floor((diff%3600000)/60000);
+        const s=Math.floor((diff%60000)/1000);
+        t.innerHTML=`${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        if(diff<300000)t.style.color="#f39c12";
+    }
+    update(); setInterval(update,1000);
+}
+startTimer();
+{% endif %}
+
+setTimeout(()=>document.querySelectorAll('.flash-message').forEach(e=>e.remove()),3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Code</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body{min-height:100vh;background:linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.7)),url('/static/images/classroom.jpeg');background-size:cover;display:flex;justify-content:center;align-items:center;padding:15px;}
+        .qr-card{background:white;border-radius:16px;padding:25px;width:100%;max-width:420px;box-shadow:0 15px 30px rgba(0,0,0,0.3);text-align:center;}
+        h2{color:#2c3e50;margin-bottom:15px;font-size:22px;}
+        .qr-image{background:#f8f9fa;padding:15px;border-radius:8px;margin:15px 0;}
+        .qr-image img{max-width:200px;height:auto;}
+        .info{background:#e8f5e9;padding:12px;border-radius:6px;margin:12px 0;text-align:left;font-size:13px;}
+        .info p{margin:5px 0;display:flex;align-items:center;gap:8px;}
+        .timer{font-size:32px;font-weight:bold;color:#e74c3c;margin:12px 0;}
+        .btn{display:inline-block;padding:8px 18px;background:#2c3e50;color:white;text-decoration:none;border-radius:5px;margin:5px;font-size:13px;}
+        .btn i{margin-right:4px;}
+    </style>
+</head>
+<body>
+    <div class="qr-card">
+        <h2><i class="fas fa-qrcode"></i> Attendance QR</h2>
+        
+        <div class="qr-image">
+            <img src="{{ qr_path }}" alt="QR">
+        </div>
+        
+        <div class="info">
+            <p><i class="fas fa-book"></i> <strong>ID:</strong> {{ lecture_id }}</p>
+            <p><i class="fas fa-clock"></i> <strong>Valid:</strong> {{ expiry_time }}</p>
+            <p><i class="fas fa-map-marker-alt"></i> <strong>Loc:</strong> Akash Global college of management and science</p>
+            <p><i class="fas fa-ruler"></i> <strong>Radius:</strong> 100m</p>
+        </div>
+        
+        <div class="timer" id="timer">05:00</div>
+        
+        <div>
+            <a href="/start_lecture" class="btn"><i class="fas fa-arrow-left"></i> Back</a>
+            <a href="/generate_qr/{{ lecture_id }}" class="btn"><i class="fas fa-sync-alt"></i> New</a>
+        </div>
+    </div>
+
+    <script>
+    function startTimer(){
+        const expiry=new Date({{ expiry_timestamp }}*1000);
+        function update(){
+            const diff=expiry-new Date();
+            const t=document.getElementById('timer');
+            if(diff<=0){t.innerHTML="00:00";return;}
+            const m=Math.floor(diff/60000);
+            const s=Math.floor((diff%60000)/1000);
+            t.innerHTML=`${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+        update(); setInterval(update,1000);
+    }
+    window.onload=startTimer;
+    </script>
+</body>
+</html>

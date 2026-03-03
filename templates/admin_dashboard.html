@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Admin Dashboard Styles */
+        .admin-dashboard {
+            position: relative;
+            z-index: 10;
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        /* Success Message - Reduced width and duration */
+        .success-message {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.2);
+            animation: slideInRight 0.3s ease;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 250px;
+            width: auto;
+            white-space: nowrap;
+        }
+
+        .success-message i {
+            font-size: 14px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .dashboard-header h1 {
+            color: white;
+            font-size: 32px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dashboard-header .welcome-text {
+            color: rgba(255,255,255,0.9);
+            font-size: 16px;
+        }
+
+        /* Cards Container */
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Individual Card */
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .dashboard-card:nth-child(1) { animation-delay: 0.2s; }
+        .dashboard-card:nth-child(2) { animation-delay: 0.4s; }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: #2c3e50;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+        .dashboard-card h2 {
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .dashboard-card p {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .card-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .card-btn {
+            padding: 8px 25px;
+            background: #2c3e50;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .card-btn:hover {
+            background: #34495e;
+            transform: scale(1.02);
+        }
+
+        .card-btn i {
+            margin-right: 5px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .cards-container {
+                gap: 20px;
+            }
+            
+            .dashboard-card {
+                width: 100%;
+                max-width: 320px;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 26px;
+            }
+
+            .success-message {
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                white-space: normal;
+                text-align: center;
+                max-width: 280px;
+            }
+        }
+    </style>
+</head>
+
+<body class="login-page">
+
+{% if login == 'success' %}
+<div class="success-message" id="successMessage">
+    <i class="fas fa-check-circle"></i>
+    <span>Login successful!</span>
+</div>
+{% endif %}
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">PROXI<span>SCAN</span></div>
+    <div class="nav-links">
+        <a href="/"><i class="fas fa-home"></i> Home</a>
+        <div class="login-dropdown">
+            <a href="#"><i class="fas fa-user"></i> Login ▾</a>
+            <div class="dropdown-menu">
+                <a href="/admin_login"><i class="fas fa-user-tie"></i> Admin Login</a>
+                <a href="/faculty_login"><i class="fas fa-chalkboard-teacher"></i> Faculty Login</a>
+            </div>
+        </div>
+        <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</nav>
+
+<!-- DASHBOARD -->
+<div class="admin-dashboard">
+    <div class="dashboard-header">
+        <h1>Welcome, Admin</h1>
+        <p class="welcome-text">Manage your system efficiently</p>
+    </div>
+    
+    <div class="cards-container">
+        <!-- Add Faculty Card -->
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h2>Add Faculty</h2>
+            <p>Add a New Faculty to System.</p>
+            <div class="card-buttons">
+                <a href="/add_faculty" class="card-btn">
+                    <i class="fas fa-plus-circle"></i> Add
+                </a>
+            </div>
+        </div>
+
+        <!-- View Faculty Card -->
+        <div class="dashboard-card">
+            <div class="card-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <h2>View Faculty</h2>
+            <p>Efficiently View Faculty Data and Details.</p>
+            <div class="card-buttons">
+                <a href="/view_faculty" class="card-btn">
+                    <i class="fas fa-eye"></i> View
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-hide success message after 2 seconds
+setTimeout(function() {
+    const successMsg = document.getElementById('successMessage');
+    if (successMsg) {
+        successMsg.style.animation = 'fadeOut 0.3s ease forwards';
+        setTimeout(function() {
+            successMsg.style.display = 'none';
+        }, 300);
+    }
+}, 2000);
+</script>
+
+</body>
+</html>

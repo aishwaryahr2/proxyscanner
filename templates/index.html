@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> <h3>Web Based Attendance System Using QR Code And GPS</h3>v</title>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+ <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+        min-height: 100vh;
+        background-image: url('/static/college.jpeg');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+        position: relative;
+    }
+
+    /* Dark overlay */
+    body::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1;
+    }
+
+    /* Navbar */
+    .navbar {
+        position: relative;
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 1rem 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .logo {
+        font-size: 24px;
+        font-weight: 700;
+        color: white;
+        letter-spacing: 1px;
+    }
+
+    .logo span {
+        color: #4a90e2;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 20px;
+        position: relative;
+    }
+
+    .nav-link {
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .nav-link:hover {
+        color: white;
+        background: rgba(255,255,255,0.1);
+    }
+
+    /* About Box - Hidden by default */
+    .about-box, .contact-box {
+        position: absolute;
+        top: 60px;
+        right: 80px;
+        width: 320px;
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        z-index: 100;
+        display: none;
+        animation: slideDown 0.3s ease;
+    }
+
+    .about-box.show, .contact-box.show {
+        display: block;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .about-box h3, .contact-box h3 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-size: 20px;
+        border-bottom: 2px solid #4a90e2;
+        padding-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .about-box p, .contact-box p {
+        color: #555;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+
+    .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        background: none;
+        border: none;
+        font-size: 20px;
+        color: #999;
+        cursor: pointer;
+        transition: color 0.3s;
+    }
+
+    .close-btn:hover {
+        color: #e74c3c;
+    }
+
+    .about-features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+    .feature-tag {
+        background: #e1f5fe;
+        color: #0288d1;
+        padding: 4px 10px;
+        border-radius: 15px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* Contact Info Styles */
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+    .contact-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+    }
+
+    .contact-item i {
+        width: 30px;
+        height: 30px;
+        background: #4a90e2;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+
+    .contact-item .contact-detail {
+        flex: 1;
+    }
+
+    .contact-item .contact-detail .label {
+        font-size: 11px;
+        color: #7f8c8d;
+        text-transform: uppercase;
+    }
+
+    .contact-item .contact-detail .value {
+        font-size: 14px;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .social-links {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+
+    .social-link {
+        width: 35px;
+        height: 35px;
+        background: #f0f0f0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #555;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .social-link:hover {
+        background: #4a90e2;
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    /* Main container */
+    .container {
+        position: relative;
+        z-index: 10;
+        min-height: calc(100vh - 80px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    /* Card */
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        padding: 40px;
+        width: 90%;
+        max-width: 450px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.6s ease;
+        text-align: center;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card h3 {
+        color: #333;
+        font-size: 22px;
+        margin-bottom: 10px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .card .subtitle {
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 20px;
+    }
+
+    /* Login buttons */
+    .login-options {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .login-btn {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 15px;
+        padding: 15px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 16px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .login-btn i {
+        width: 24px;
+        font-size: 18px;
+        text-align: center;
+    }
+
+    .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Student button */
+    .student-btn {
+        background: #4a90e2;
+        color: white;
+    }
+
+    .student-btn:hover {
+        background: #357abd;
+    }
+
+    /* Admin button */
+    .admin-btn {
+        background: #2c3e50;
+        color: white;
+    }
+
+    .admin-btn:hover {
+        background: #1e2b37;
+    }
+
+    /* Faculty button */
+    .faculty-btn {
+        background: #27ae60;
+        color: white;
+    }
+
+    .faculty-btn:hover {
+        background: #219a52;
+    }
+
+    /* Footer */
+    .footer {
+        margin-top: 20px;
+        color: #999;
+        font-size: 12px;
+        border-top: 1px solid #eee;
+        padding-top: 20px;
+    }
+
+    .footer i {
+        color: #e74c3c;
+    }
+
+    /* Overlay when about/contact box is open */
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.3);
+        z-index: 90;
+    }
+
+    .overlay.show {
+        display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .card {
+            padding: 30px 20px;
+        }
+        
+        .card h3 {
+            font-size: 20px;
+        }
+        
+        .navbar {
+            padding: 1rem 20px;
+        }
+        
+        .logo {
+            font-size: 20px;
+        }
+        
+        .nav-links {
+            gap: 10px;
+        }
+        
+        .nav-link {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .about-box, .contact-box {
+            width: 90%;
+            right: 5%;
+            left: 5%;
+        }
+    }
+</style>   
+ 
+</head>
+<body>
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="closeAllBoxes()"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">PROXI<span>SCAN</span></div>
+        <div class="nav-links">
+            <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+            <a href="#" class="nav-link" onclick="toggleAbout(event)"><i class="fas fa-info-circle"></i> About</a>
+            <a href="#" class="nav-link" onclick="toggleContact(event)"><i class="fas fa-envelope"></i> Contact</a>
+        </div>
+
+        <!-- About Box (Hidden by default) -->
+        <div class="about-box" id="aboutBox">
+            <button class="close-btn" onclick="closeAllBoxes()">&times;</button>
+            <h3><i class="fas fa-info-circle" style="color: #4a90e2;"></i> About System</h3>
+            
+            <p>
+                <strong>QR Code Based Smart Attendance System</strong> with GPS verification and time-restricted scanning. Faculty generates unique QR codes for each lecture, valid only for specified time and location.
+            </p>
+            
+            <p>
+                Students scan QR codes using mobile devices, attendance is recorded automatically after validation. Three user roles: Admin, Faculty, and Students.
+            </p>
+
+            <div class="about-features">
+                <span class="feature-tag">✓ QR Generation</span>
+                <span class="feature-tag">✓ GPS Verification</span>
+                <span class="feature-tag">✓ Time Restriction</span>
+                <span class="feature-tag">✓ Reports</span>
+            </div>
+        </div>
+
+        <!-- Contact Box (Hidden by default) -->
+        <div class="contact-box" id="contactBox">
+            <button class="close-btn" onclick="closeAllBoxes()">&times;</button>
+            <h3><i class="fas fa-envelope" style="color: #4a90e2;"></i> Contact Us</h3>
+            
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div class="contact-detail">
+                        <div class="label">Address</div>
+                        <div class="value">Akash Global College, Devanahalli, Bengaluru - 562110</div>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <div class="contact-detail">
+                        <div class="label">Phone</div>
+                        <div class="value">+91 98765 43210</div>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <div class="contact-detail">
+                        <div class="label">Email</div>
+                        <div class="value">support@proxiscan.edu</div>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="fas fa-clock"></i>
+                    <div class="contact-detail">
+                        <div class="label">Support Hours</div>
+                        <div class="value">Mon-Fri, 9:00 AM - 5:00 PM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="card">
+            <h3>Web Based Attendance System Using QR Code And GPS</h3>
+            <p class="subtitle">Secure • Contactless • Efficient</p>
+            
+            <!-- Login Options -->
+            <div class="login-options">
+                <a href="/student_login" class="login-btn student-btn">
+                    <i class="fas fa-user-graduate"></i>
+                    Student Login
+                    <i class="fas fa-arrow-right" style="margin-left: auto;"></i>
+                </a>
+                
+                <a href="/admin_login" class="login-btn admin-btn">
+                    <i class="fas fa-user-tie"></i>
+                    Admin Login
+                    <i class="fas fa-arrow-right" style="margin-left: auto;"></i>
+                </a>
+                
+                <a href="/faculty_login" class="login-btn faculty-btn">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    Faculty Login
+                    <i class="fas fa-arrow-right" style="margin-left: auto;"></i>
+                </a>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p>© 2026 Proxiscan. All rights reserved.</p>
+                <p style="margin-top: 5px;">Made with <i class="fas fa-heart"></i> for education</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to toggle About box
+        function toggleAbout(event) {
+            event.preventDefault();
+            const aboutBox = document.getElementById('aboutBox');
+            const contactBox = document.getElementById('contactBox');
+            const overlay = document.getElementById('overlay');
+            
+            contactBox.classList.remove('show');
+            aboutBox.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        // Function to toggle Contact box
+        function toggleContact(event) {
+            event.preventDefault();
+            const aboutBox = document.getElementById('aboutBox');
+            const contactBox = document.getElementById('contactBox');
+            const overlay = document.getElementById('overlay');
+            
+            aboutBox.classList.remove('show');
+            contactBox.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        // Function to close all boxes
+        function closeAllBoxes() {
+            const aboutBox = document.getElementById('aboutBox');
+            const contactBox = document.getElementById('contactBox');
+            const overlay = document.getElementById('overlay');
+            
+            aboutBox.classList.remove('show');
+            contactBox.classList.remove('show');
+            overlay.classList.remove('show');
+        }
+
+        // Close boxes when pressing ESC key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeAllBoxes();
+            }
+        });
+
+        // Prevent closing when clicking inside boxes
+        document.getElementById('aboutBox').addEventListener('click', function(event) {
+            event.stopPropagation();
+        });
+        
+        document.getElementById('contactBox').addEventListener('click', function(event) {
+            event.stopPropagation();
+        });
+    </script>
+</body>
+</html>

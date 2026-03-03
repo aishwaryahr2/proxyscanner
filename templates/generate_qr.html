@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate Attendance QR</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Add your existing styles here */
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+        }
+        .qr-image {
+            max-width: 300px;
+            margin: 20px auto;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .expiry-info {
+            color: #e74c3c;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="lecture-card">
+            <h2><i class="fas fa-qrcode"></i> Generate Attendance QR</h2>
+            
+            <div class="qr-container">
+                <button id="generateBtn" class="start-btn">
+                    <i class="fas fa-qrcode"></i> Generate New QR Code
+                </button>
+                
+                <div id="qrResult" style="display: none;">
+                    <div class="qr-image">
+                        <img id="qrImage" src="" alt="QR Code">
+                    </div>
+                    <p class="expiry-info" id="expiryInfo"></p>
+                    <p><i class="fas fa-map-marker-alt"></i> Location: Akash Global College, Devanahalli</p>
+                    <p><small>Students must be within 100 meters of college</small></p>
+                </div>
+            </div>
+            
+            <div class="back-link">
+                <a href="/faculty_dashboard"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('generateBtn').addEventListener('click', function() {
+        fetch('/generate_qr/{{ lecture_id }}', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('qrResult').style.display = 'block';
+                document.getElementById('qrImage').src = data.qr_path;
+                
+                let expiryDate = new Date(data.expiry);
+                document.getElementById('expiryInfo').innerHTML = 
+                    `<i class="fas fa-clock"></i> QR valid until: ${expiryDate.toLocaleTimeString()}`;
+            }
+        });
+    });
+    </script>
+</body>
+</html>

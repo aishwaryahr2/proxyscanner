@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Faculty</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .phone-hint {
+            font-size: 11px;
+            color: #7f8c8d;
+            margin: 4px 0 0 0;
+        }
+        .form-row {
+            margin-bottom: 12px;
+        }
+        .split-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 5px;
+        }
+        .split-row .field {
+            flex: 1;
+        }
+        .field label,
+        .form-row label {
+            display: block;
+            color: #2c3e50;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .field label i,
+        .form-row label i {
+            margin-right: 4px;
+            color: #2c3e50;
+            font-size: 11px;
+        }
+        .field input,
+        .field select,
+        .form-row input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        .field input:focus,
+        .field select:focus,
+        .form-row input:focus {
+            outline: none;
+            border-color: #2c3e50;
+            box-shadow: 0 0 0 2px rgba(44,62,80,0.1);
+        }
+        .field input.error,
+        .form-row input.error {
+            border-color: #dc3545;
+        }
+        .field input.valid,
+        .form-row input.valid {
+            border-color: #28a745;
+        }
+        .field input[readonly] {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+        .btn-add {
+            width: 100%;
+            padding: 10px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 15px 0 12px;
+            transition: all 0.3s;
+        }
+        .btn-add:hover {
+            background: #34495e;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 10px rgba(44,62,80,0.2);
+        }
+        .btn-add:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .back-link {
+            text-align: center;
+        }
+        .back-link a {
+            color: #7f8c8d;
+            text-decoration: none;
+            font-size: 12px;
+        }
+        .back-link a:hover {
+            color: #2c3e50;
+        }
+        .success-message {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            z-index: 10000;
+            font-size: 12px;
+            animation: slideDown 0.3s ease;
+        }
+        .add-faculty-card {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 520px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.5s ease;
+        }
+        .add-faculty-card h2 {
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        .add-faculty-card h2 i {
+            margin-right: 8px;
+            font-size: 20px;
+        }
+        .validation-message {
+            font-size: 10px;
+            margin-top: 3px;
+            display: none;
+        }
+        .validation-message.error {
+            color: #dc3545;
+            display: block;
+        }
+        .validation-message.success {
+            color: #28a745;
+            display: block;
+        }
+        .code-preview {
+            background: #f0f7ff;
+            border: 1px dashed #4a90e2;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            color: #2c3e50;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .code-preview i {
+            color: #4a90e2;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -10px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+    </style>
+</head>
+<body class="login-page">
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="logo">PROXI<span>SCAN</span></div>
+    <div class="nav-links">
+        <a href="/admin_dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="/view_faculty"><i class="fas fa-users"></i> View Faculty</a>
+        <a href="/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</nav>
+
+<!-- Success Message -->
+{% if request.args.get('success') %}
+<div class="success-message">
+    <i class="fas fa-check-circle"></i> Faculty added successfully!
+</div>
+{% endif %}
+
+<!-- Main Container -->
+<div class="add-faculty-page">
+    <div class="add-faculty-card">
+        <h2><i class="fas fa-user-plus"></i> Add New Faculty Member</h2>
+
+        <form method="POST" action="/add_faculty" id="facultyForm">
+            <!-- Email -->
+            <div class="form-row">
+                <label for="email"><i class="fas fa-envelope"></i> Faculty Email</label>
+                <input type="email" id="email" name="email" placeholder="Enter email address (lowercase only)" required>
+                <div id="emailValidation" class="validation-message"></div>
+            </div>
+
+            <!-- Name -->
+            <div class="form-row">
+                <label for="name"><i class="fas fa-user"></i> Faculty Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter full name" required>
+            </div>
+
+            <!-- Password and Phone Row -->
+            <div class="split-row">
+                <div class="field">
+                    <label for="password"><i class="fas fa-lock"></i> Faculty Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter password" required>
+                    <div id="passwordValidation" class="validation-message"></div>
+                </div>
+
+                <div class="field">
+                    <label for="phone"><i class="fas fa-phone"></i> Faculty Phone</label>
+                    <input type="tel" id="phone" name="phone" placeholder="Enter 10 digit number" maxlength="10" required>
+                    <div id="phoneValidation" class="validation-message"></div>
+                    <div class="phone-hint">
+                        <i class="fas fa-info-circle"></i> Phone must be 10 digits
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code and Department Row -->
+            <div class="split-row">
+                <div class="field">
+                    <label for="faculty_code"><i class="fas fa-id-card"></i> Faculty Code</label>
+                    <input type="text" id="faculty_code" name="faculty_code" readonly placeholder="Auto-generated" value="{{ generated_code }}">
+                    <div class="code-preview">
+                        <i class="fas fa-info-circle"></i> Code will be auto-generated when you click add faculty.
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="department"><i class="fas fa-building"></i> Department</label>
+                    <select id="department" name="department" required>
+                        <option value="">Select Department</option>
+                        <option value="MCA">MCA</option>
+                        <option value="MBA">MBA</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-add" id="submitBtn">
+                <i class="fas fa-plus-circle"></i> Add Faculty
+            </button>
+        </form>
+
+        <div class="back-link">
+            <a href="/admin_dashboard"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const password = document.getElementById('password');
+    const phone = document.getElementById('phone');
+    const email = document.getElementById('email');
+    const name = document.getElementById('name');
+    const department = document.getElementById('department');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    const passwordValidation = document.getElementById('passwordValidation');
+    const phoneValidation = document.getElementById('phoneValidation');
+    const emailValidation = document.getElementById('emailValidation');
+    
+    // Password validation
+    password.addEventListener('input', function() {
+        const val = password.value;
+        
+        const lengthValid = val.length >= 8;
+        const uppercaseValid = /[A-Z]/.test(val);
+        const lowercaseValid = /[a-z]/.test(val);
+        const numberValid = /[0-9]/.test(val);
+        const specialValid = /[@%&*]/.test(val);
+        
+        if (lengthValid && uppercaseValid && lowercaseValid && numberValid && specialValid) {
+            passwordValidation.className = 'validation-message success';
+            passwordValidation.innerHTML = '✅ Password is valid';
+            password.classList.add('valid');
+            password.classList.remove('error');
+        } else if (val.length > 0) {
+            passwordValidation.className = 'validation-message error';
+            passwordValidation.innerHTML = '❌ Password must contain uppercase, lowercase, number and special symbol (@%&*)';
+            password.classList.add('error');
+            password.classList.remove('valid');
+        } else {
+            passwordValidation.className = 'validation-message';
+            passwordValidation.innerHTML = '';
+            password.classList.remove('error', 'valid');
+        }
+        
+        validateForm();
+    });
+    
+    // Phone validation
+    phone.addEventListener('input', function() {
+        const val = phone.value;
+        const phoneValid = /^[0-9]{10}$/.test(val);
+        
+        if (val.length > 0) {
+            if (phoneValid) {
+                phoneValidation.className = 'validation-message success';
+                phoneValidation.innerHTML = '✅ Phone number is valid';
+                phone.classList.add('valid');
+                phone.classList.remove('error');
+            } else {
+                phoneValidation.className = 'validation-message error';
+                phoneValidation.innerHTML = '❌ Phone must be exactly 10 digits';
+                phone.classList.add('error');
+                phone.classList.remove('valid');
+            }
+        } else {
+            phoneValidation.className = 'validation-message';
+            phoneValidation.innerHTML = '';
+            phone.classList.remove('error', 'valid');
+        }
+        
+        validateForm();
+    });
+    
+    // Email validation - Only lowercase letters, numbers, and special symbols
+    email.addEventListener('input', function() {
+        const val = email.value;
+        
+        // Check if email contains uppercase letters
+        const hasUppercase = /[A-Z]/.test(val);
+        
+        // Check if email has valid format with only lowercase, numbers, and allowed symbols
+        const emailValid = /^[a-z0-9@._-]+$/.test(val) && val.includes('@') && val.includes('.');
+        
+        if (val.length > 0) {
+            if (emailValid && !hasUppercase) {
+                emailValidation.className = 'validation-message success';
+                emailValidation.innerHTML = '✅ Valid email format (lowercase only)';
+                email.classList.add('valid');
+                email.classList.remove('error');
+            } else if (hasUppercase) {
+                emailValidation.className = 'validation-message error';
+                emailValidation.innerHTML = '❌ Email must be in lowercase only';
+                email.classList.add('error');
+                email.classList.remove('valid');
+            } else {
+                emailValidation.className = 'validation-message error';
+                emailValidation.innerHTML = '❌ Invalid email format';
+                email.classList.add('error');
+                email.classList.remove('valid');
+            }
+        } else {
+            emailValidation.className = 'validation-message';
+            emailValidation.innerHTML = '';
+            email.classList.remove('error', 'valid');
+        }
+        
+        validateForm();
+    });
+    
+    function validateForm() {
+        const passwordVal = password.value;
+        const phoneVal = phone.value;
+        const emailVal = email.value;
+        const nameVal = name.value;
+        const deptVal = department.value;
+        
+        // Password validation
+        const passwordValid = passwordVal.length >= 8 && 
+                             /[A-Z]/.test(passwordVal) && 
+                             /[a-z]/.test(passwordVal) && 
+                             /[0-9]/.test(passwordVal) && 
+                             /[@%&*]/.test(passwordVal);
+        
+        // Phone validation
+        const phoneValid = /^[0-9]{10}$/.test(phoneVal);
+        
+        // Email validation - lowercase only with proper format
+        const emailValid = /^[a-z0-9@._-]+$/.test(emailVal) && 
+                          emailVal.includes('@') && 
+                          emailVal.includes('.') &&
+                          !/[A-Z]/.test(emailVal);
+        
+        // Other fields validation
+        const nameValid = nameVal.trim() !== '';
+        const deptValid = deptVal !== '';
+        
+        // Enable/disable submit button
+        if (passwordValid && phoneValid && emailValid && nameValid && deptValid) {
+            submitBtn.disabled = false;
+        } else {
+            submitBtn.disabled = true;
+        }
+    }
+    
+    // Add validation to other fields
+    name.addEventListener('input', validateForm);
+    department.addEventListener('change', validateForm);
+    
+    // Initial validation
+    validateForm();
+});
+</script>
+
+</body>
+</html>

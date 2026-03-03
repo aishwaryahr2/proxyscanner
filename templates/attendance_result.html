@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/static/images/classroom.jpeg');
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        .success-icon {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error-icon {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .message {
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .distance {
+            background: #e2e3e5;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #2c3e50;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #34495e;
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background: #4a90e2;
+        }
+        .btn-primary:hover {
+            background: #357abd;
+        }
+    </style>
+</head>
+<body>
+    <div class="result-card">
+        <div class="icon {% if success %}success-icon{% else %}error-icon{% endif %}">
+            <i class="fas fa-{% if success %}check-circle{% else %}times-circle{% endif %}"></i>
+        </div>
+        
+        <h2>Attendance {% if success %}Marked!{% else %}Failed!{% endif %}</h2>
+        
+        <div class="message {% if success %}success-message{% else %}error-message{% endif %}">
+            {{ message }}
+        </div>
+        
+        {% if distance %}
+        <div class="distance">
+            <i class="fas fa-map-marker-alt"></i> Distance from college: <strong>{{ distance }} meters</strong>
+        </div>
+        {% endif %}
+        
+        <div>
+            <a href="/student_dashboard" class="btn">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="/scan_qr" class="btn btn-primary">
+                <i class="fas fa-qrcode"></i> Scan Again
+            </a>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mark Attendance</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .qr-data {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            word-break: break-all;
+            font-size: 12px;
+            border-left: 4px solid #667eea;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn:hover {
+            background: #5a67d8;
+        }
+        .btn-secondary {
+            background: #48bb78;
+        }
+        .info {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>📸 Scanned QR Data</h2>
+        
+        <div class="qr-data">
+            <strong>Session:</strong> zvGGGZ1tpogvH3TKzr2nChff2WXlE8fZkXdvCN4jKlU<br>
+            <strong>Lecture ID:</strong> 29<br>
+            <strong>Expiry:</strong> 2026-03-01 13:35<br>
+            <strong>Location:</strong> Within 100m of college
+        </div>
+
+        <form action="/verify_attendance" method="POST" id="attendanceForm">
+            <input type="hidden" name="session_token" value='{"session": "zvGGGZ1tpogvH3TKzr2nChff2WXlE8fZkXdvCN4jKlU", "lecture_id": 29}'>
+            <input type="hidden" name="latitude" value="13.23357">
+            <input type="hidden" name="longitude" value="77.71008">
+            <button type="submit" class="btn">✅ Mark Attendance</button>
+        </form>
+
+        <button class="btn btn-secondary" onclick="window.location.href='/student_dashboard'">
+            ← Back to Dashboard
+        </button>
+
+        <div class="info">
+            Your location: 13.23357°N, 77.71008°E<br>
+            College: 13.18943°N, 77.64743°E
+        </div>
+    </div>
+
+    <script>
+    // Auto-submit? No, let user click button
+    </script>
+</body>
+</html>
